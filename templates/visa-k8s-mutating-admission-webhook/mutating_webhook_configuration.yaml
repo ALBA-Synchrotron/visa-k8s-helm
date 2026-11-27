@@ -9,7 +9,7 @@ webhooks:
   - name: visa-k8s.admission.webhook
     admissionReviewVersions: [ "v1" ]
     sideEffects: None
-    failurePolicy: Ignore          # switch to Fail once it's proven stable
+    failurePolicy: {{.Values.mutatingAdmissionWebhook.failurePolicy}}
     timeoutSeconds: 10
     matchPolicy: Equivalent
     clientConfig:
@@ -17,7 +17,7 @@ webhooks:
     rules:
       - apiGroups: [ "" ]
         apiVersions: [ "v1" ]
-        operations: [ "CREATE"]
+        operations: [ "CREATE" ]
         resources: [ "pods" ]
         scope: "Namespaced"
     namespaceSelector:

@@ -238,6 +238,10 @@
           "type": "boolean",
           "description": "Enable or disable the mutating admission webhook."
         },
+        "failurePolicy": {
+          "type": "string",
+          "description": "FailPolicy value for the mutating admission webhook configruation."
+        },
         "fullnameOverride": {
           "type": "string",
           "description": "Override the fully qualified name of the mutating admission webhook resources."
