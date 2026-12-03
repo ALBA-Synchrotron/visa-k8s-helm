@@ -1,0 +1,37 @@
+{{- if .Values.networkPolicies.enabled}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "visa-k8s-network-policy.fullname" . }}
+  labels:
+     {{- include "visa-k8s-network-policy.labels" . | nindent 4 }}
+  namespace: {{.Values.webCloudProvider.namespace}}
+spec:
+  podSelector:
+    matchLabels:
+      cloudprovider.visa.k8s/managed: "true"
+  policyTypes:
+    {{- toYaml .Values.networkPolicies.policyTypes | nindent 2 }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{.Values.networkPolicies.visaApiServer.namespace}}
+      ports:
+        {{- range .Values.networkPolicies.visaApiServer.allowedInstancesProtocols }}
+        - port: {{ .port }}
+          protocol: {{ .protocol }}
+        {{- end}}
+    {{- with .Values.networkPolicies.additionalIngressRules }}
+        {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 53
+        - protocol: UDP
+          port: 53
+    {{- with .Values.networkPolicies.additionalEgressRules }}
+        {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end}}

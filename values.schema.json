@@ -55,7 +55,11 @@
             },
             "pullPolicy": {
               "type": "string",
-              "enum": ["Always", "IfNotPresent", "Never"]
+              "enum": [
+                "Always",
+                "IfNotPresent",
+                "Never"
+              ]
             },
             "tag": {
               "type": "string"
@@ -276,7 +280,11 @@
         },
         "pullPolicy": {
           "type": "string",
-          "enum": ["Always", "IfNotPresent", "Never"],
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ],
           "description": "Container image pull policy."
         },
         "tag": {
@@ -478,7 +486,12 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"],
+          "enum": [
+            "ClusterIP",
+            "NodePort",
+            "LoadBalancer",
+            "ExternalName"
+          ],
           "description": "Kubernetes Service type."
         },
         "port": {
@@ -488,7 +501,10 @@
           "description": "Metrics service port."
         },
         "targetPort": {
-          "type": ["integer", "string"],
+          "type": [
+            "integer",
+            "string"
+          ],
           "description": "Target port for the metrics service."
         },
         "healthPort": {
@@ -536,11 +552,17 @@
           "description": "Specifies whether a PodDisruptionBudget should be created."
         },
         "minAvailable": {
-          "type": ["integer", "string"],
+          "type": [
+            "integer",
+            "string"
+          ],
           "description": "Minimum number/percentage of pods that must still be available after eviction."
         },
         "maxUnavailable": {
-          "type": ["integer", "string"],
+          "type": [
+            "integer",
+            "string"
+          ],
           "description": "Maximum number/percentage of pods that can be unavailable after eviction."
         }
       },
@@ -574,6 +596,269 @@
     "affinity": {
       "type": "object",
       "description": "Node scheduling affinity rules."
+    },
+    "networkPolicies": {
+      "type": "object",
+      "description": "Kubernetes NetworkPolicy configuration for the web cloud provider.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable or disable NetworkPolicy creation."
+        },
+        "policyTypes": {
+          "type": "array",
+          "description": "Policy types enforced by this NetworkPolicy.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Ingress",
+              "Egress"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "visaApiServer": {
+          "type": "object",
+          "description": "Ingress access allowed from the VISA API Server namespace.",
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Namespace allowed to access the selected pods."
+            },
+            "allowedInstancesProtocols": {
+              "type": "array",
+              "description": "Allowed protocols and destination ports for VISA instances.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "TCP",
+                      "UDP",
+                      "SCTP"
+                    ]
+                  },
+                  "port": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "protocol",
+                  "port"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "namespace",
+            "allowedInstancesProtocols"
+          ],
+          "additionalProperties": false
+        },
+        "additionalIngressRules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Additional Kubernetes NetworkPolicy ingress rules. Each item follows the standard NetworkPolicyIngressRule structure.",
+          "items": {
+            "$ref": "#/definitions/networkPolicyIngressRule"
+          }
+        },
+        "additionalEgressRules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Additional Kubernetes NetworkPolicy egress rules. Each item follows the standard NetworkPolicyEgressRule structure.",
+          "items": {
+            "$ref": "#/definitions/networkPolicyEgressRule"
+          }
+        }
+      },
+      "required": [
+        "enabled",
+        "policyTypes",
+        "visaApiServer"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "labelSelector": {
+      "type": "object",
+      "description": "Kubernetes label selector.",
+      "properties": {
+        "matchLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "matchExpressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "In",
+                  "NotIn",
+                  "Exists",
+                  "DoesNotExist"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "key",
+              "operator"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "networkPolicyPeer": {
+      "type": "object",
+      "description": "A Kubernetes NetworkPolicy peer.",
+      "properties": {
+        "podSelector": {
+          "$ref": "#/definitions/labelSelector"
+        },
+        "namespaceSelector": {
+          "$ref": "#/definitions/labelSelector"
+        },
+        "ipBlock": {
+          "type": "object",
+          "properties": {
+            "cidr": {
+              "type": "string",
+              "minLength": 1
+            },
+            "except": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "cidr"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "podSelector"
+          ]
+        },
+        {
+          "required": [
+            "namespaceSelector"
+          ]
+        },
+        {
+          "required": [
+            "ipBlock"
+          ]
+        }
+      ]
+    },
+    "networkPolicyPort": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "enum": [
+            "TCP",
+            "UDP",
+            "SCTP"
+          ]
+        },
+        "port": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "endPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      },
+      "additionalProperties": false
+    },
+    "networkPolicyIngressRule": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/networkPolicyPeer"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/networkPolicyPort"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "networkPolicyEgressRule": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/networkPolicyPeer"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/networkPolicyPort"
+          }
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

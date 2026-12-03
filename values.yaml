@@ -367,3 +367,28 @@ mutatingAdmissionWebhook:
   namespaces:
     - "visa-pod-test"
   failurePolicy: "Fail"
+
+# Network policies
+networkPolicies:
+  enabled: false
+  #fullnameOverride:
+  policyTypes:
+    - Ingress
+    - Egress
+  visaApiServer:
+    namespace: visa-prod
+    allowedInstancesProtocols:
+      - protocol: TCP
+        port: 4822 # guacd
+      - protocol: TCP
+        port: 3389 # rdp
+      - protocol: TCP
+        port: 8888 # jupyter
+      - protocol: TCP
+        port: 5555 # webx
+      - protocol: TCP
+        port: 8090 # visa_fs
+      - protocol: TCP
+        port: 8091 # visa_print
+  additionalIngressRules:
+  additionalEgressRules:
