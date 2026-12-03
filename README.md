@@ -66,7 +66,7 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 ### Controller Parameters
 
 | Parameter | Description | Default |
-| --- | --- | --- |
+|---|---|---|
 | `controller.enabled` | Enable or disable the controller deployment | `true` |
 | `controller.namespace` | Kubernetes namespace for controller deployment resources (defaults to release namespace if empty) | `""` |
 | `crds.install` | Install VISA Custom Resource Definitions (only if `controller.enabled=true`) | `true` |
@@ -104,7 +104,7 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 | `envFrom` | Additional environment variables from configmaps/secrets | `[]` |
 | `podAnnotations` | Annotations to add to controller pods | `{}` |
 | `podLabels` | Labels to add to controller pods | `{}` |
-| `podSecurityContext` | Pod security context (Restricted PSS standard) | `runAsNonRoot: true, seccompProfile: { type: RuntimeDefault }` |
+| `podSecurityContext` | Pod security context | `runAsNonRoot: true, seccompProfile: { type: RuntimeDefault }` |
 | `securityContext` | Container security context | `allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, drop: [ALL]` |
 | `service.type` | Kubernetes Service type | `ClusterIP` |
 | `service.port` | Service port for metrics | `8443` |
@@ -126,8 +126,8 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 ### Web Cloud Provider Parameters
 
 | Parameter | Description | Default |
-| --- | --- | --- |
-| `webCloudProvider.enabled` | Enable or disable the Web Cloud Provider deployment | `true` |
+|---|---|---|
+| `webCloudProvider.enabled` | Enable or disable the Web Cloud Provider deployment | `false` |
 | `webCloudProvider.namespace` | Kubernetes namespace for web cloud provider deployment resources (defaults to release namespace if empty) | `""` |
 | `webCloudProvider.replicaCount` | Number of web cloud provider replicas | `1` |
 | `webCloudProvider.image.repository` | Web cloud provider container image repository | `misalbasynchrotron/visa-k8s-web-cloud-provider` |
@@ -142,7 +142,7 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 | `webCloudProvider.serviceAccount.name` | Explicit ServiceAccount name | `""` |
 | `webCloudProvider.rbac.create` | Create RBAC Role and RoleBinding for web cloud provider | `true` |
 | `webCloudProvider.rbac.clusterScoped` | Create ClusterRole instead of namespaced Role | `false` |
-| `webCloudProvider.config.authApiKey` | Secret API key (auto-generated 32-char string if empty) | `""` |
+| `webCloudProvider.config.authApiKey` | Secret API key (auto-generated 32-character string if empty) | `""` |
 | `webCloudProvider.config.authApiKeyHeaderName` | HTTP header name for API authentication token | `"X-Auth-Token"` |
 | `webCloudProvider.config.flaskEnv` | Flask environment profile (`prod`, `dev`, `test`) | `"prod"` |
 | `webCloudProvider.config.testingMode` | Testing profile mode (`unit`, `integration`) | `"unit"` |
@@ -154,7 +154,7 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 | `webCloudProvider.config.apiPort` | Port number to bind HTTP server | `8000` |
 | `webCloudProvider.config.port` | Port for container runtime | `8000` |
 | `webCloudProvider.config.autoStartInstancesOnCreation` | Automatically set desiredState to ACTIVE when creating instances | `true` |
-| `webCloudProvider.config.maxRamAllocated` | Maximum aggregate RAM quota in MB across all instances | `51200` (50 GB) |
+| `webCloudProvider.config.maxRamAllocated` | Maximum aggregate RAM quota in MB across all instances | `51200` |
 | `webCloudProvider.config.maxInstancesAllocated` | Maximum number of simultaneously running instances quota | `20` |
 | `webCloudProvider.config.maxCoresAllocated` | Maximum aggregate CPU cores quota across all instances | `15` |
 | `webCloudProvider.config.ignoreSecGroupNotFoundErrors` | Ignore non-existent security groups during instance creation | `true` |
@@ -182,14 +182,90 @@ kubectl get configmap visa-k8s-web-cloud-provider-config -n visa-system -o jsonp
 | `webCloudProvider.ingress.tls` | Ingress TLS configuration | `[]` |
 | `webCloudProvider.resources.limits` | Container CPU and Memory resource limits | `cpu: 500m, memory: 512Mi` |
 | `webCloudProvider.resources.requests` | Container CPU and Memory resource requests | `cpu: 100m, memory: 128Mi` |
-| `webCloudProvider.livenessProbe` | Liveness probe settings | `/healthz` on port 8000 |
-| `webCloudProvider.readinessProbe` | Readiness probe settings | `/healthz` on port 8000 |
+| `webCloudProvider.livenessProbe` | Liveness probe settings | `/healthz` on port `http` |
+| `webCloudProvider.readinessProbe` | Readiness probe settings | `/healthz` on port `http` |
 | `webCloudProvider.podDisruptionBudget.enabled` | Enable PodDisruptionBudget | `false` |
+| `webCloudProvider.podDisruptionBudget.minAvailable` | Minimum available replicas during disruptions | `1` |
 | `webCloudProvider.volumes` | Additional volumes to mount into pod | `[]` |
 | `webCloudProvider.volumeMounts` | Additional volume mounts | `[]` |
 | `webCloudProvider.nodeSelector` | Node labels for pod assignment | `{}` |
 | `webCloudProvider.tolerations` | Tolerations for pod assignment | `[]` |
 | `webCloudProvider.affinity` | Affinity rules for pod assignment | `{}` |
+
+### Mutating Admission Webhook Parameters
+
+| Parameter | Description | Default |
+|---|---|---|
+| `mutatingAdmissionWebhook.enabled` | Enable or disable the mutating admission webhook | `false` |
+| `mutatingAdmissionWebhook.failurePolicy` | Failure policy for the mutating admission webhook configuration | `"Fail"` |
+| `mutatingAdmissionWebhook.fullnameOverride` | Override the fully qualified name of the mutating admission webhook resources | `""` |
+| `mutatingAdmissionWebhook.url` | URL of the endpoint that receives mutation requests | `"https://some.thing/v1/api/mutate"` |
+| `mutatingAdmissionWebhook.namespaces` | Namespaces to which the mutating webhook applies | `["visa-pod-test"]` |
+
+### Network Policies Parameters
+
+| Parameter | Description | Default |
+|---|---|---|
+| `networkPolicies.enabled` | Enable or disable NetworkPolicy creation | `true` |
+| `networkPolicies.policyTypes` | Policy types enforced by the NetworkPolicy (`Ingress`, `Egress`) | `[Ingress, Egress]` |
+| `networkPolicies.visaApiServer.namespace` | Kubernetes namespace allowed to access the selected pods | `visa-prod` |
+| `networkPolicies.visaApiServer.allowedInstancesProtocols` | Allowed protocols and destination ports for VISA instances | See example below |
+| `networkPolicies.additionalIngressRules` | Additional Kubernetes NetworkPolicy ingress rules. Each item follows the Kubernetes NetworkPolicyIngressRule structure | `null` |
+| `networkPolicies.additionalEgressRules` | Additional Kubernetes NetworkPolicy egress rules. Each item follows the Kubernetes NetworkPolicyEgressRule structure | `null` |
+
+The `allowedInstancesProtocols` entries require a protocol (`TCP`, `UDP`, or `SCTP`) and a port (integer or named port).
+
+Additional ingress and egress rules follow the Kubernetes NetworkPolicy API structure and support:
+
+- **Peers:** `podSelector`, `namespaceSelector`, and `ipBlock`.
+- **Label selectors:** `matchLabels` and `matchExpressions`.
+- **IP blocks:** `cidr` and optional `except` ranges.
+- **Ports:** `protocol`, `port`, and `endPort`.
+- **Ingress rules:** `from` and `ports`.
+- **Egress rules:** `to` and `ports`.
+
+Example configuration:
+
+```yaml
+networkPolicies:
+  enabled: true
+  policyTypes:
+    - Ingress
+    - Egress
+
+  visaApiServer:
+    namespace: visa-prod
+    allowedInstancesProtocols:
+      - protocol: TCP
+        port: 4822 # guacd
+      - protocol: TCP
+        port: 3389 # rdp
+      - protocol: TCP
+        port: 8888 # jupyter
+      - protocol: TCP
+        port: 5555 # webx
+      - protocol: TCP
+        port: 8090 # visa_fs
+      - protocol: TCP
+        port: 8091 # visa_print
+
+  additionalIngressRules:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9090
+
+  additionalEgressRules:
+    - to:
+        - ipBlock:
+            cidr: 192.168.10.0/24
+      ports:
+        - protocol: TCP
+          port: 443
+```
 
 ## Operational Guidance
 
