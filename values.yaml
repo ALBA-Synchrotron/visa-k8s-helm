@@ -387,6 +387,12 @@ networkPolicies:
       - protocol: TCP
         port: 5555 # webx
       - protocol: TCP
+        port: 5556 # webx
+      - protocol: TCP
+        port: 5557 # webx
+      - protocol: TCP
+        port: 5558 # webx
+      - protocol: TCP
         port: 8090 # visa_fs
       - protocol: TCP
         port: 8091 # visa_print
